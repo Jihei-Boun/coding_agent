@@ -129,7 +129,7 @@ def run_excel_cli(
     request_id = str(request.get("request_id") or "")
     timeout = float(config.timeout_seconds if timeout_seconds is None else timeout_seconds)
     command = [str(config.python_executable), "-m", "core.application.cli"]
-    env = _subprocess_env(config.excel_root)
+    env = _subprocess_env(config)
 
     try:
         proc = subprocess.Popen(
@@ -322,11 +322,16 @@ def _reap_output(proc: subprocess.Popen[str]) -> tuple[str, str]:
         return "", ""
 
 
-def _subprocess_env(excel_root: Path) -> dict[str, str]:
+def _subprocess_env(config: ExcelIntegrationConfig) -> dict[str, str]:
     env = os.environ.copy()
-    root = str(excel_root)
+    root = str(config.excel_root)
     existing = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = root if not existing else root + os.pathsep + existing
+    # Excel Analyzer reads the table layout with its own model setting. Unless it
+    # is set explicitly, use the same model and Ollama address as the analysis,
+    # so one model serves the request and Docker reaches the host.
+    env.setdefault("EXCEL_ANALYZER_STRUCTURE_MODEL", config.model_name)
+    env.setdefault("EXCEL_ANALYZER_OLLAMA_URL", config.ollama_base_url)
     return env
 
 

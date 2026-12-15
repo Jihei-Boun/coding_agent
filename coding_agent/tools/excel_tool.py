@@ -61,9 +61,6 @@ analysis_mode:
 prompt is the user's natural-language request and is forwarded unchanged to \
 Excel Analyzer. Do not rewrite it here.
 
-profile_name is an explicit Excel Analyzer profile. Default is generic. \
-Do not auto-select a profile from the prompt.
-
 Results are written under outputs/excel_agent/ (visible in Files) as a copy; \
 originals are never modified. Coding Agent does not reinterpret Excel Analyzer \
 output.
@@ -74,11 +71,14 @@ TRANSFORM_EXCEL_NAME = "transform_excel"
 TRANSFORM_EXCEL_DESCRIPTION = """\
 Transform one Excel workbook that already exists in the Coding Agent workspace.
 
-Use this tool for copy-preserving structural changes such as extract_to_sheet \
-(rows/columns onto a new sheet) or unmerge_cells (unmerge and fill each cell). \
-The original file is never overwritten. Results are saved under \
-outputs/excel_agent/ with a new request directory (never silently overwritten) \
-and appear in Files for preview/download.
+Use this tool when the user wants a result table written into a copy of the \
+workbook, for example rows or columns extracted onto a new sheet. The answer \
+table is added as a new sheet to the copy; the existing sheets (their cells, \
+merged cells, formatting and charts) are not changed. It cannot unmerge cells, \
+change formatting or insert charts in existing sheets. The original file is \
+never overwritten. Results are saved under outputs/excel_agent/ with a new \
+request directory (never silently overwritten) and appear in Files for \
+preview/download.
 
 For summary, comparison, aggregation, or analysis results, use analyze_excel. \
 For structure or a bounded row slice, use inspect_spreadsheet or read_spreadsheet.
@@ -104,15 +104,15 @@ def build_analyze_excel_tool(workspace: Path) -> StructuredTool:
         files: list[str],
         prompt: str,
         analysis_mode: str = "single",
-        profile_name: str = "generic",
         sheets: list[str | int] | None = None,
     ) -> str:
+        # Excel Analyzer no longer has profiles; contract 1.0 still carries the
+        # field, so the request always sends "generic".
         return run_analyze_excel(
             workspace=workspace_path,
             files=files,
             prompt=prompt,
             analysis_mode=analysis_mode,
-            profile_name=profile_name,
             sheets=sheets,
         )
 
