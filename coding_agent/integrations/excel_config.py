@@ -31,7 +31,9 @@ from coding_agent.config import (
 from coding_agent.integrations.excel_errors import TRANSPORT_CONFIGURATION_ERROR
 from coding_agent.integrations.excel_paths import path_is_inside
 
-# Product-approved Transform v1 policies. Not inferred from the user prompt.
+# Contract 1.0 transform policies, sent unchanged for compatibility. The current
+# Excel Analyzer does not read them: the answer table is always added as a new
+# sheet to a copy of the workbook, and existing sheets are left as they are.
 TRANSFORM_POLICIES: dict[str, str] = {
     "group_scope": "include_descendants_and_subtotals",
     "output_mode": "copy_with_new_sheet",

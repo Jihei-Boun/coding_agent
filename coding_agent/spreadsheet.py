@@ -371,7 +371,7 @@ def format_upload_context(paths: list[str]) -> str:
         "Prefer inspect_spreadsheet for workbook structure (sheets, columns, metadata).",
         "Prefer read_spreadsheet for a bounded row/column slice.",
         "Use analyze_excel only for natural-language summary, comparison, or aggregation.",
-        "Use transform_excel for extract_to_sheet / unmerge_cells on a copy (never mutate originals).",
+        "Use transform_excel to add a result table as a new sheet to a copy (existing sheets and originals stay unchanged).",
         "Excel results are saved under outputs/excel_agent/ and show up in Files for download.",
         "Do not run Excel Analyzer via the execute shell; do not reimplement that analysis in pandas.",
         "Do not use read_file on .xlsx/.xls (binary).",
